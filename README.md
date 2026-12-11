@@ -1,78 +1,66 @@
-# 数码科技商城
+# Digital Store · 数码科技商城
 
-数码科技商城课程设计，采用前后端分离架构。前端使用 Vue 3、Vite 和 Vue Router，后端使用 Java 17、Spring Boot、JDBC 和 MyBatis，数据库采用 openGauss。当前商品页面通过前端 Mock 数据运行。
+<p>
+  <img src="./assets/readme/hero.webp" width="100%" alt="Digital Store 数码科技商城，右侧展示实际运行的商品列表、筛选栏和数码商品卡片">
+</p>
 
-## 技术栈
+一个前后端分离的数码商城课程设计。前端可以浏览、筛选商品，查看详情并模拟加购。购物车和个人资料使用 LocalStorage 保存。**只启动前端即可体验**，当前商品来自 Mock 数据。
 
-| 项目 | 版本或配置 |
-| --- | --- |
-| Java | 17，使用 Gradle Java Toolchain |
-| Spring Boot | 3.5.16 |
-| 构建 | Gradle 8.14.8 Wrapper，Groovy DSL |
-| 后端依赖 | Spring Web、Validation、JDBC、MyBatis、Lombok、Spring Boot Test |
-| 工程坐标 | `com.digitalstore:backend:0.1.3` |
-| 打包 | 可执行 JAR |
-| 数据库 | openGauss，已初始化 `digital_store` |
+[快速开始](#快速开始) · [项目结构](#项目结构) · [开发进度](#开发进度)
 
-Spring Boot 3.5.16 是 3.5.x 的最终开源正式版，要求 Java 17，并支持 Gradle 8.4 及以上的 8.x 版本。Gradle 8.14.8 支持在 Java 17 上运行，Wrapper 固定版本并校验分发包的 SHA-256。
+## 快速开始
 
-## 前端构建与启动
+### 启动前端
 
-准备支持项目 Vite 版本的 Node.js。以下命令从仓库根目录开始执行。
+准备 Node.js 20.19.x 或 22.12 及以上版本。在仓库根目录执行：
 
 ```bash
 cd frontend
 npm ci
-npm run build
 npm run dev
 ```
 
-开发地址由 Vite 启动日志给出，默认使用 `http://localhost:5173`。
+打开 Vite 输出的本地地址，默认是 `http://localhost:5173`。从首页进入商品中心，再打开商品列表。选择一个商品、加入购物车，然后刷新购物车页面，即可查看本地保存效果。
 
-## 后端构建与启动
+### 启动后端
 
-准备 JDK 17，确保当前终端的 `JAVA_HOME` 指向该 JDK。首次构建需要下载 Gradle 和项目依赖。以下命令从仓库根目录开始执行。JDBC、DataSource 和 MyBatis 集成测试需要本机 openGauss 在 `127.0.0.1:5432` 可访问，已初始化 `digital_store`、`digital_store_app` 和测试记录。运行前在当前终端设置 `DB_PASSWORD` 为业务账号的密码。
+准备 JDK 17，并将 `JAVA_HOME` 指向该 JDK。后端默认使用 `127.0.0.1:5432/digital_store` 上的 `digital_store_app` 账号。首次初始化时按 [openGauss 初始化脚本](database/00_init_database.sql) 的分段注释操作，在本地设置业务账号密码。现有数据库可直接执行脚本末尾的只读验证查询。
 
-如果在 macOS 上使用 Homebrew 安装的 `openjdk@17`，可以仅为当前终端设置 JDK 路径。
-
-```bash
-export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
-```
+在仓库根目录打开 Bash，输入业务账号密码后启动：
 
 ```bash
 cd backend
-# Bash 示例，输入内容不回显。
 read -rsp "openGauss 密码: " DB_PASSWORD
 printf '\n'
 export DB_PASSWORD
-./gradlew --version
-./gradlew clean build
 ./gradlew bootRun
 ```
 
-构建完成后也可以使用 `"$JAVA_HOME/bin/java" -jar build/libs/backend-0.1.3.jar` 启动。应用默认监听 8080。在另一个终端执行以下命令。
+应用默认监听 `8080`。在另一个终端执行 `curl -i http://localhost:8080/api/health`，预期收到 HTTP 200 和 `{"name":"digital-store","status":"UP"}`。
 
-```bash
-curl -i http://localhost:8080/api/health
-```
+### 构建与测试
 
-预期返回 HTTP 200，响应内容如下，字段顺序可能不同。
+| 模块 | 命令 | 前提 |
+| --- | --- | --- |
+| 前端 | 在 `frontend/` 执行 `npm run build` | 已运行 `npm ci` |
+| 后端 | 在 `backend/` 执行 `./gradlew clean build` | JDK 17、本地 openGauss、`DB_PASSWORD` 和初始化测试记录 |
+| 后端独立测试 | 在 `backend/` 执行 `./gradlew test --tests '*HealthControllerTest' --tests '*OpenGaussDriverTest'` | JDK 17 |
 
-```json
-{"name":"digital-store","status":"UP"}
-```
+完整后端构建包含 JDBC、DataSource 和 MyBatis 集成测试。数据库连通测试查询 `public.connection_test`，预期读到 `Digital Store Database Ready`。业务账号密码通过环境变量提供。
 
-## 数据库初始化
+## 项目结构
 
-初始化操作及验证查询已记录在 [database/00_init_database.sql](database/00_init_database.sql)。现有环境已完成初始化，可直接使用脚本末尾的只读查询核对。
+| 目录 | 职责 | 技术 |
+| --- | --- | --- |
+| [frontend/](frontend/) | 九个页面、路由、商品 Mock 数据入口及本地状态 | Vue 3、Vue Router、Vite、Tailwind CSS |
+| [backend/](backend/) | Spring Boot 服务、健康检查和数据库连通性测试 | Java 17、Spring Boot 3.5.16、Gradle Wrapper 8.14.8、JDBC、MyBatis |
+| [database/](database/) | 建库、业务账号最小权限、测试表及验证查询 | openGauss SQL |
 
-- 新环境初始化时，先以管理员身份连接 `postgres`，创建 `digital_store` 和业务账号 `digital_store_app`，并授予数据库 `connect` 权限。执行前在本地替换密码占位符，真实密码请勿写入仓库。
-- 再以管理员身份连接 `digital_store`，创建 `public.connection_test`、添加注释和测试数据，并授予业务账号 `public` schema 的 `usage` 权限及测试表的 `select` 权限。
-- 验证时，先在 `digital_store` 中检查表结构、注释和权限，再以业务账号登录并查询测试表。预期读到 `id = 1`、消息为 `Digital Store Database Ready` 的记录。
+前端商品列表和详情统一从 [商品数据入口](frontend/src/api/products.js) 读取数据。接入真实商品接口时，可从这里切换数据源。
 
 ## 开发进度
 
-- Vue 九页基本完成。商品列表和详情通过统一入口读取 Mock 数据。
-- 购物车和个人资料已实现 LocalStorage 持久化并完成前端验证。
-- 购物车结算辅助函数已实现。订单管理模块仍在开发，尚未完成。
-- 后端处于基础开发阶段，已有健康检查和 openGauss 连通性测试。商品及订单等业务接口仍待接入。
+- **前端**　九个页面基本完成，商品搜索、筛选、分页和详情使用 Mock 数据。
+- **本地状态**　购物车与个人资料已实现 LocalStorage 持久化，购物车结算辅助函数已实现。
+- **订单**　订单管理仍在开发，当前页面包含 Mock 展示。
+- **后端**　已有健康检查、数据库初始化脚本及连通性测试。商品、订单等业务接口仍待接入。
