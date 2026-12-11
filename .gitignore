@@ -1,0 +1,58 @@
+# Gradle and Java build output
+.gradle/
+build/
+out/
+*.class
+*.jar
+!/backend/gradle/wrapper/gradle-wrapper.jar
+
+# IDE and OS files
+.idea/
+.vscode/
+.settings/
+.project
+.classpath
+*.iml
+.DS_Store
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.yaml
+application-secrets.properties
+*.pem
+*.key
+*.p12
+*.jks
+
+# Tool caches, test artifacts, and local editor state
+.vite/
+.cache/
+dist-ssr/
+test-results/
+playwright-report/
+.playwright-cli/
+*.log
+*.swp
+*.swo
+*.suo
+*.user
+*.code-workspace
+Thumbs.db
+Desktop.ini
+__MACOSX/
+
+# Local database and package-manager credentials
+.pgpass
+.my.cnf
+.npmrc
